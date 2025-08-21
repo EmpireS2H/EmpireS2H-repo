@@ -1,0 +1,374 @@
+import React, { useMemo, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from "recharts";
+import { Bell, Bolt, Calendar, ChevronDown, ExternalLink, Film, Globe, Layers, Link as LinkIcon, ListChecks, MessageSquare, Play, Send, Server, Settings, Sparkles, TrendingUp, Upload, User2, Video } from "lucide-react";
+
+// ---------- MOCK DATA (replace with live data later) ----------
+const earnings = [
+  { day: "D-6", usd: 42 },
+  { day: "D-5", usd: 58 },
+  { day: "D-4", usd: 63 },
+  { day: "D-3", usd: 79 },
+  { day: "D-2", usd: 112 },
+  { day: "D-1", usd: 138 },
+  { day: "Today", usd: 167 },
+];
+
+const cpm = [
+  { country: "US", cpm: 19.8 },
+  { country: "CA", cpm: 17.4 },
+  { country: "UK", cpm: 15.9 },
+  { country: "UAE", cpm: 14.6 },
+  { country: "DE", cpm: 13.7 },
+  { country: "PK", cpm: 2.1 },
+];
+
+const pipeline = [
+  { id: 1, title: "10 Free AI Tools That Feel Illegal (2025)", platform: "YouTube Long", status: "Rendering", eta: "~25 min", owner: "Manager" },
+  { id: 2, title: "Earn $100/day with Free AI (Short)", platform: "YT Shorts", status: "Queued", eta: "8pm EST", owner: "Auto" },
+  { id: 3, title: "Top 7 AI Sites for Freelancers", platform: "TikTok", status: "Scheduled", eta: "In 2h", owner: "Auto" },
+  { id: 4, title: "AI vs Jobs – 2025", platform: "Reels", status: "Editing", eta: "~40 min", owner: "Manager" },
+  { id: 5, title: "Best Free AI for Students", platform: "FB Reels", status: "Draft", eta: "TBD", owner: "Manager" },
+];
+
+const tasks = [
+  { txt: "Write scripts (3 vids)", done: true },
+  { txt: "Generate voiceovers (ElevenLabs)", done: true },
+  { txt: "Auto-assemble in CapCut", done: false },
+  { txt: "Thumbnails in Canva", done: false },
+  { txt: "SEO (titles/descriptions/tags)", done: true },
+  { txt: "Upload & schedule US prime time", done: false },
+  { txt: "Affiliate links embed (Digistore/Impact)", done: false },
+];
+
+const notifications = [
+  { id: 101, text: "YouTube upload completed: Top 7 AI Sites for Freelancers", type: "success" },
+  { id: 102, text: "TikTok: Creativity Program eligibility nearing (871k qualified views)", type: "info" },
+  { id: 103, text: "Affiliate: 3 new conversions – $192.00", type: "money" },
+];
+
+const accounts = [
+  { name: "YouTube Studio", key: "yt", connected: false },
+  { name: "TikTok Business", key: "tt", connected: false },
+  { name: "Instagram Professional", key: "ig", connected: false },
+  { name: "Facebook Page", key: "fb", connected: false },
+  { name: "Digistore24", key: "dg", connected: false },
+  { name: "ClickBank", key: "cb", connected: false },
+  { name: "Amazon Associates", key: "az", connected: false },
+  { name: "Impact.com / PartnerStack", key: "im", connected: false },
+  { name: "Canva", key: "cv", connected: true },
+  { name: "CapCut", key: "cc", connected: true },
+  { name: "Reddit", key: "rd", connected: false },
+  { name: "Quora", key: "qr", connected: false },
+];
+
+export default function ControlRoom() {
+  const [linkOut, setLinkOut] = useState<string | null>(null);
+  const [acctState, setAcctState] = useState(accounts);
+  const totalConnected = useMemo(() => acctState.filter(a => a.connected).length, [acctState]);
+  const [autopilot, setAutopilot] = useState(true);
+  const [apiKeys, setApiKeys] = useState({
+    yt: "",
+    tiktok: "",
+    insta: "",
+    fb: "",
+    digistore: "",
+    clickbank: "",
+    amazon: "",
+    impact: "",
+    telegramBot: "",
+    telegramChat: "",
+    discordWebhook: "",
+  });
+
+  const toggleAccount = (key: string) => {
+    setAcctState(prev => prev.map(a => a.key === key ? { ...a, connected: !a.connected } : a));
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-[radial-gradient(1200px_600px_at_70%_-10%,rgba(56,189,248,0.25),transparent),radial-gradient(1000px_500px_at_-10%_10%,rgba(147,51,234,0.18),transparent)] bg-slate-950 text-slate-100 p-6">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div className="space-y-1">
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight flex items-center gap-3">
+            <Sparkles className="h-8 w-8" /> Empire Control Room <span className="text-sky-300">(Musk Mode)</span>
+          </h1>
+          <p className="text-slate-400">Boss mode: <span className="text-slate-200 font-semibold">Auto-Pilot</span> • Reports • Meetings • Notifications • Webhooks</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 bg-slate-900/60 border border-slate-800 px-3 py-2 rounded-2xl">
+            <Label htmlFor="autopilot" className="text-sm">Autopilot</Label>
+            <Switch id="autopilot" checked={autopilot} onCheckedChange={setAutopilot}/>
+          </div>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="rounded-2xl" variant="secondary"><Calendar className="mr-2 h-4 w-4"/>Quick Meeting</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[520px]">
+              <DialogHeader>
+                <DialogTitle>Start a Meeting</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-3">
+                <Input placeholder="Meeting Title (e.g., Weekly Boss Sync)" />
+                <div className="grid grid-cols-2 gap-3">
+                  <Button className="rounded-xl" variant="default"><ExternalLink className="mr-2 h-4 w-4"/>Join Room</Button>
+                  <Button className="rounded-xl" variant="outline"><Calendar className="mr-2 h-4 w-4"/>Add to Calendar</Button>
+                </div>
+                <p className="text-sm text-slate-500">Wire this to your Google Meet/Zoom links later.</p>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button className="rounded-2xl" variant="outline"><Bell className="mr-2 h-4 w-4"/>Notifications<ChevronDown className="ml-2 h-4 w-4"/></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              {notifications.map(n => (
+                <DropdownMenuItem key={n.id} className="flex gap-2 text-sm">
+                  <Badge variant={n.type === 'money' ? 'default' : n.type === 'success' ? 'secondary' : 'outline'}>
+                    {n.type === 'money' ? '$' : n.type === 'success' ? 'OK' : 'Info'}
+                  </Badge>
+                  <span>{n.text}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Top KPI Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        <Card className="bg-slate-900/60 backdrop-blur border-slate-800 shadow-xl rounded-2xl">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-400">Today’s Estimated</p>
+                <h2 className="text-3xl font-bold">$167</h2>
+              </div>
+              <TrendingUp className="h-8 w-8"/>
+            </div>
+            <div className="h-36 mt-3">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={earnings}>
+                  <XAxis dataKey="day" stroke="#94a3b8"/>
+                  <YAxis stroke="#94a3b8"/>
+                  <Tooltip/>
+                  <Line type="monotone" dataKey="usd" stroke="#22d3ee" strokeWidth={2} dot={false}/>
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-slate-900/60 backdrop-blur border-slate-800 shadow-xl rounded-2xl">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-400">CPM by Country</p>
+                <h2 className="text-3xl font-bold">Geo Focus</h2>
+              </div>
+              <Globe className="h-8 w-8"/>
+            </div>
+            <div className="h-36 mt-3">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cpm}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="country" stroke="#94a3b8"/>
+                  <YAxis stroke="#94a3b8"/>
+                  <Tooltip/>
+                  <Bar dataKey="cpm" fill="#34d399" radius={[8,8,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-slate-900/60 backdrop-blur border-slate-800 shadow-xl rounded-2xl">
+          <CardContent className="p-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-sm text-slate-400">Accounts Connected</p>
+                <h2 className="text-3xl font-bold">{totalConnected} / {acctState.length}</h2>
+              </div>
+              <Layers className="h-8 w-8"/>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {acctState.slice(0,6).map(a => (
+                <div key={a.key} className="flex items-center justify-between bg-slate-800/60 p-3 rounded-xl">
+                  <span className="text-sm">{a.name}</span>
+                  <Badge variant={a.connected ? 'default' : 'outline'}>{a.connected ? 'Linked' : 'Pending'}</Badge>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="pipeline" className="space-y-4">
+        <TabsList className="grid w-full grid-cols-5 rounded-2xl">
+          <TabsTrigger value="pipeline" className="rounded-2xl"><Video className="mr-2 h-4 w-4"/>Content Pipeline</TabsTrigger>
+          <TabsTrigger value="automation" className="rounded-2xl"><Bolt className="mr-2 h-4 w-4"/>Automation</TabsTrigger>
+          <TabsTrigger value="reports" className="rounded-2xl"><ListChecks className="mr-2 h-4 w-4"/>Reports</TabsTrigger>
+          <TabsTrigger value="accounts" className="rounded-2xl"><User2 className="mr-2 h-4 w-4"/>Accounts</TabsTrigger>
+          <TabsTrigger value="setup" className="rounded-2xl"><Settings className="mr-2 h-4 w-4"/>Setup Wizard</TabsTrigger>
+        </TabsList>
+
+        {/* Pipeline */}
+        <TabsContent value="pipeline" className="space-y-4">
+          <Card className="bg-slate-900/60 border-slate-800 rounded-2xl">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold flex items-center gap-2"><Film className="h-5 w-5"/>Production Queue</h3>
+                <div className="flex gap-2">
+                  <Button className="rounded-xl" variant="outline"><Upload className="mr-2 h-4 w-4"/>Manual Upload</Button>
+                  <Button className="rounded-xl" variant="default"><Play className="mr-2 h-4 w-4"/>Run Auto-Pipeline</Button>
+                </div>
+              </div>
+              <div className="space-y-3">
+                {pipeline.map(item => (
+                  <div key={item.id} className="grid grid-cols-1 md:grid-cols-5 gap-3 bg-slate-800/60 p-4 rounded-xl">
+                    <div className="md:col-span-2 font-medium">{item.title}</div>
+                    <div><Badge variant="secondary">{item.platform}</Badge></div>
+                    <div className="text-slate-300">{item.status} <span className="text-slate-500">{item.eta}</span></div>
+                    <div className="text-right text-slate-400">{item.owner}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-900/60 border-slate-800 rounded-2xl">
+            <CardContent className="p-5">
+              <h3 className="text-xl font-semibold mb-3 flex items-center gap-2"><ListChecks className="h-5 w-5"/>Today’s Sprint</h3>
+              <div className="space-y-3">
+                {tasks.map((t, i) => (
+                  <div key={i} className="flex items-center justify-between bg-slate-800/60 p-3 rounded-xl">
+                    <span className="text-sm">{t.txt}</span>
+                    <Badge variant={t.done ? 'default' : 'outline'}>{t.done ? 'Done' : 'Pending'}</Badge>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4">
+                <Label className="text-sm">Sprint Progress</Label>
+                <Progress value={(tasks.filter(t=>t.done).length / tasks.length) * 100} className="mt-2"/>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Automation */}
+        <TabsContent value="automation" className="space-y-4">
+          <Card className="bg-slate-900/60 border-slate-800 rounded-2xl">
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2"><Server className="h-5 w-5"/>Automation Hooks</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <h4 className="font-semibold mb-2">YouTube Auto-Upload</h4>
+                  <p className="text-sm text-slate-400 mb-3">Drop a video in Google Drive → auto-upload with SEO (title/desc/tags) via YouTube API.</p>
+                  <Button className="rounded-xl" variant="outline"><LinkIcon className="mr-2 h-4 w-4"/>Connect Google Drive</Button>
+                </div>
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <h4 className="font-semibold mb-2">Shorts Fan-out</h4>
+                  <p className="text-sm text-slate-400 mb-3">One short → TikTok, IG Reels, YT Shorts, FB Reels via webhooks.</p>
+                  <Button className="rounded-xl" variant="outline"><LinkIcon className="mr-2 h-4 w-4"/>Connect Webhooks</Button>
+                </div>
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <h4 className="font-semibold mb-2">Affiliate Link Injector</h4>
+                  <p className="text-sm text-slate-400 mb-3">Auto-append geo-smart affiliate links into descriptions.</p>
+                  <Button className="rounded-xl" variant="outline"><LinkIcon className="mr-2 h-4 w-4"/>Connect Affiliate Keys</Button>
+                </div>
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <h4 className="font-semibold mb-2">Alerts</h4>
+                  <p className="text-sm text-slate-400 mb-3">Telegram/Discord pings when uploads finish or approvals needed.</p>
+                  <Button className="rounded-xl" variant="outline"><Bell className="mr-2 h-4 w-4"/>Connect Telegram/Discord</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Reports */}
+        <TabsContent value="reports" className="space-y-4">
+          <Card className="bg-slate-900/60 border-slate-800 rounded-2xl">
+            <CardContent className="p-5">
+              <h3 className="text-xl font-semibold mb-4">Boss Report (Sample)</h3>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <p className="text-sm text-slate-400">Views (7d)</p>
+                  <h4 className="text-2xl font-bold">382,144</h4>
+                </div>
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <p className="text-sm text-slate-400">Subs (7d)</p>
+                  <h4 className="text-2xl font-bold">+4,912</h4>
+                </div>
+                <div className="bg-slate-800/60 p-4 rounded-xl">
+                  <p className="text-sm text-slate-400">Estimated Revenue (7d)</p>
+                  <h4 className="text-2xl font-bold">$1,126</h4>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Accounts */}
+        <TabsContent value="accounts" className="space-y-4">
+          <Card className="bg-slate-900/60 border-slate-800 rounded-2xl">
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-xl font-semibold">Link Your Accounts</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {acctState.map(a => (
+                  <div key={a.key} className="flex items-center justify-between bg-slate-800/60 p-4 rounded-xl">
+                    <div>
+                      <p className="font-medium">{a.name}</p>
+                      <p className="text-xs text-slate-400">Click to toggle (demo). In production, use OAuth / API Keys.</p>
+                    </div>
+                    <Switch checked={a.connected} onCheckedChange={() => toggleAccount(a.key)} />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Setup Wizard */}
+        <TabsContent value="setup" className="space-y-4">
+          <Card className="bg-slate-900/60 border-slate-800 rounded-2xl">
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-xl font-semibold flex items-center gap-2"><Settings className="h-5 w-5"/>Five‑Minute Deploy (Vercel)</h3>
+              <ol className="list-decimal list-inside text-sm text-slate-300 space-y-2">
+                <li>Login to Vercel → New Project → Import this file as your default export React app.</li>
+                <li>Add Environment Variables shown below.</li>
+                <li>Deploy → Share the dashboard URL with me.</li>
+              </ol>
+              <div className="grid md:grid-cols-2 gap-4 mt-2">
+                {Object.entries(apiKeys).map(([k,v]) => (
+                  <div key={k} className="bg-slate-800/60 p-4 rounded-xl">
+                    <Label className="text-xs">{k.toUpperCase()}_KEY</Label>
+                    <Input value={v} onChange={e=>setApiKeys(s=>({ ...s, [k]: e.target.value }))} placeholder="Paste here (kept private)"/>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center gap-3">
+                <Button className="rounded-xl" onClick={()=>setLinkOut('https://dashboard.example.com')}>Deploy Now</Button>
+                {linkOut && (
+                  <a href={linkOut} className="text-sky-300 text-sm flex items-center gap-2" target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4"/> Open Dashboard</a>
+                )}
+              </div>
+              <p className="text-xs text-slate-500">Tip: For Telegram alerts, fill <code>TELEGRAM_BOT</code> and <code>TELEGRAM_CHAT</code>. For Discord, use a webhook URL.</p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      <div className="text-center text-xs text-slate-500 mt-6">© Your Empire — Built for Boss. Optimized by Maqbool Manager.</div>
+    </div>
+  );
